@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Typing Socket — Controller</title>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+<body>
+  <h1>Controller</h1>
+  <p id="status">Connecting…</p>
+  <textarea id="input" rows="6" cols="60"
+    placeholder="Type here; characters are synchronised to the consenting client."></textarea>
+  <script>
+    const SERVER_URL = 'http://localhost:34678';
+    const socket = io(SERVER_URL, { query: { role: 'controller' } });
+    const status = document.getElementById('status');
+    socket.on('connect', () => (status.textContent = 'Connected'));
+    socket.on('disconnect', () => (status.textContent = 'Disconnected'));
+
+    let previous = '';
+    document.getElementById('input').addEventListener('input', (e) => {
+      const value = e.target.value;
+      if (value.length > previous.length) {
+        const added = value.slice(previous.length);
+        socket.emit('sendArray', [...added].map((c) => (c === '\n' ? '+' : c)));
+      } else if (value.length < previous.length) {
+        socket.emit('sendArray', ['*']);
+      }
+      previous = value;
+    });
+  </script>
+</body>
+</html>
